@@ -2,25 +2,55 @@
 
 A personal scheduling and task management app designed around fluid time-blocking, intuitive touch interactions, and minimal friction. Inspired by the LDS Mission PMG Planner App.
 
-## Features (v0.1)
+## Features (v0.2)
 
-### Core Scheduling
-- **Daily Calendar View** — Full-day vertical timeline (6 AM - 11 PM)
-- **Fluid Time Blocks** — Any duration allowed (not locked to 15-min increments)
-- **Quick Create** — Tap any hour to create blocks with preset durations (15m, 30m, 45m, 1h, 1.5h, 2h)
-- **Block Editor** — Full editing with title, time range, category, subcategory, and notes
-- **Current Time Indicator** — Red line showing current time (updates every minute)
+### Calendar Views
+- **Daily View** — Full-day vertical timeline (6 AM - 11 PM) with zoom control (30-120px per hour)
+- **Weekly View** — 7-day week overview with time blocks
+- **Monthly View** — Month grid for overview navigation
+- **View Toggle** — Switch between views from header
+
+### Time Blocks
+- **Fluid Duration** — Any duration allowed (not locked to 15-min increments)
+- **Quick Create** — Tap any hour to create blocks with preset durations
+- **Block Editor** — Full editing with title, time range, category, notes, and repeat options
+- **Drag & Drop** — Move blocks within day or to adjacent days
+- **Resize** — Grab bottom handle to extend/shrink blocks
+- **Drag-to-Change-Date** — Drag towards edge to preview and move to adjacent day
+
+### Time Picker
+- **Clock Picker** — Visual analog clock interface
+- **Click to Select** — Click hour (1-12), then minutes (0-59)
+- **AM/PM Toggle** — Easy morning/afternoon switching
+
+### Notes & Tasks
+- **Rich Notes Editor** — Full text formatting support
+- **/todo Command** — Type `/todo Buy milk` to create checkbox tasks
+- **Formatting** — `**bold**`, `*italic*`, `- bullets`, tab indentation
+- **Keyboard Shortcuts** — Cmd+B for bold, Cmd+I for italic
+
+### Repeat/Recurrence
+- **None** — One-time event (default)
+- **Daily** — Repeats every day
+- **Weekly** — Same day each week
+- **Custom** — Select specific days and interval
+
+### Pages
+- **Home** — Dashboard overview
+- **Calendar** — Main scheduling view
+- **Tasks** — Task list grouped by category
+- **Settings** — Category management and preferences
+
+### Category Management
+- **Create/Edit/Delete** — Full CRUD for categories
+- **Color Picker** — Visual color selection for categories
+- **Subcategories** — Nested organization within categories
 
 ### Interactions
-- **Drag & Drop** — Move blocks by clicking and dragging
-- **Resize** — Grab bottom handle to extend/shrink blocks (5 min minimum)
-- **Touch Support** — Designed for mobile with tap, long press, and swipe gestures
-- **Week Navigation** — Swipe left/right on week strip to change weeks
-
-### Organization
-- **Categories** — Color-coded main categories (Study, Work, Travel, Personal, Health)
-- **Subcategories** — Nested organization within categories
-- **Persistent Storage** — All data saved to localStorage
+- **Touch Support** — Tap, long press, and swipe gestures
+- **Week Navigation** — Swipe left/right to change weeks
+- **Zoom Control** — Adjust day view density
+- **Current Time Indicator** — Red line showing current time
 
 ## Tech Stack
 
@@ -47,9 +77,15 @@ npm run build
 npm run preview
 ```
 
+## Docker Deployment
+
+```bash
+docker-compose up --build    # Runs on port 3001
+```
+
 ## Claude Code Setup
 
-When working on this project with Claude Code, install the frontend design plugin for better UI/UX assistance:
+When working on this project with Claude Code, install the frontend design plugin:
 
 ```bash
 # Add the plugin marketplace (if not already added)
@@ -59,23 +95,19 @@ When working on this project with Claude Code, install the frontend design plugi
 /plugin install frontend-design@claude-code-plugins
 ```
 
-This plugin helps with:
-- UI component design and styling
-- Responsive layout recommendations
-- Design system consistency
-- Tailwind CSS patterns
-
 ## Project Structure
 
 ```
 src/
 ├── App.tsx                 # Root component with providers
 ├── components/
-│   ├── blocks/            # QuickCreate, BlockEditor
-│   ├── calendar/          # DailyView, TimeGrid, TimeBlock
+│   ├── blocks/            # QuickCreate, BlockEditor, NotesEditor, RepeatPicker
+│   ├── calendar/          # DailyView, WeeklyView, MonthlyView, TimeGrid, TimeBlock, DayPreview
 │   ├── common/            # Button, Modal, IconButton
 │   ├── layout/            # AppShell, Header, WeekStrip, BottomNav
-│   └── pickers/           # CategoryPicker
+│   ├── pages/             # HomePage, TasksPage, SettingsPage
+│   ├── pickers/           # CategoryPicker, ClockPicker, ColorPicker
+│   └── settings/          # CategoryManager, CategoryEditor
 ├── context/               # SchedulerContext (global state)
 ├── hooks/                 # useScheduler, useTimeBlocks, useCategories, etc.
 ├── types/                 # TypeScript interfaces & constants
@@ -87,9 +119,8 @@ src/
 | Version | Features | Status |
 |---------|----------|--------|
 | v0.1 | Daily view, time blocks, categories, drag/drop, persistence | **Complete** |
-| v0.2 | Task blocks, To-Do tab, clock picker | Pending |
-| v0.3 | Weekly view, cross-day dragging, repeat events | Pending |
-| v0.4 | Notifications, settings, color customization | Pending |
+| v0.2 | Weekly/Monthly views, clock picker, notes editor, repeat, settings | **Complete** |
+| v0.3 | Cross-day dragging improvements, notifications | Pending |
 | v1.0 | Polish, mobile optimization, export/import | Pending |
 
 ## License
