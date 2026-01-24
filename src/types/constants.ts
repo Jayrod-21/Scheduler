@@ -71,6 +71,20 @@ export const TIME_CONFIG = {
 } as const;
 
 /**
+ * Zoom settings for the calendar view.
+ */
+export const ZOOM_CONFIG = {
+  /** Default hour height in pixels */
+  DEFAULT_HOUR_HEIGHT: 60,
+  /** Minimum hour height when zoomed out */
+  MIN_HOUR_HEIGHT: 30,
+  /** Maximum hour height when zoomed in */
+  MAX_HOUR_HEIGHT: 120,
+  /** Step amount when using zoom buttons */
+  ZOOM_STEP: 15,
+} as const;
+
+/**
  * Calculate the pixel position for a given hour.
  *
  * @param hour - The hour (0-23)

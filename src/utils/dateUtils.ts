@@ -7,15 +7,23 @@ import {
   format,
   startOfWeek,
   endOfWeek,
+  startOfMonth,
+  endOfMonth,
   addDays,
   subDays,
+  addMonths,
+  subMonths,
   isSameDay,
+  isSameMonth as dateFnsIsSameMonth,
   isToday,
   parseISO,
   startOfDay,
   addWeeks,
   subWeeks,
 } from 'date-fns';
+
+// Re-export date-fns functions directly for components
+export { isSameDay, isToday, addDays };
 
 /**
  * Format a date for display in the header.
@@ -140,4 +148,46 @@ export function toDate(dateOrString: Date | string): Date {
  */
 export function toISOString(date: Date): string {
   return date.toISOString();
+}
+
+/**
+ * Get the start of a month.
+ */
+export function getMonthStart(date: Date): Date {
+  return startOfMonth(date);
+}
+
+/**
+ * Get the end of a month.
+ */
+export function getMonthEnd(date: Date): Date {
+  return endOfMonth(date);
+}
+
+/**
+ * Move to the next month.
+ */
+export function nextMonth(date: Date): Date {
+  return addMonths(date, 1);
+}
+
+/**
+ * Move to the previous month.
+ */
+export function prevMonth(date: Date): Date {
+  return subMonths(date, 1);
+}
+
+/**
+ * Check if two dates are in the same month.
+ */
+export function isSameMonth(date1: Date, date2: Date): boolean {
+  return dateFnsIsSameMonth(date1, date2);
+}
+
+/**
+ * Get the full day name (e.g., "Monday").
+ */
+export function getDayName(date: Date): string {
+  return format(date, 'EEEE');
 }

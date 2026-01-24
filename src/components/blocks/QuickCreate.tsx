@@ -1,14 +1,13 @@
 /**
  * QuickCreate Component
- * Fast modal for creating a new time block.
+ * Fast modal for creating a new time block with clock-style time pickers.
  */
 
 import React, { useState, useMemo } from 'react';
 import { useScheduler } from '../../hooks';
 import { Modal, Button } from '../common';
-import { CategoryPicker } from '../pickers';
+import { CategoryPicker, ClockPicker } from '../pickers';
 import { formatTime } from '../../utils/timeUtils';
-import { TIME_CONFIG } from '../../types/constants';
 import type { Category } from '../../types';
 
 /**
@@ -26,7 +25,8 @@ function QuickCreateForm({
     title: string;
     categoryId: string;
     subCategoryId?: string;
-    durationMinutes: number;
+    startTime: Date;
+    endTime: Date;
   }) => void;
   onCancel: () => void;
 }) {
@@ -35,15 +35,25 @@ function QuickCreateForm({
     [categories]
   );
 
+  // Initialize end time 1 hour after start time
+  const initialEndTime = useMemo(() => {
+    const end = new Date(quickCreateTime);
+    end.setHours(end.getHours() + 1);
+    return end;
+  }, [quickCreateTime]);
+
   const [title, setTitle] = useState('');
   const [categoryId, setCategoryId] = useState<string | null>(defaultCategoryId);
   const [subCategoryId, setSubCategoryId] = useState<string | undefined>();
-  const [durationMinutes, setDurationMinutes] = useState<number>(TIME_CONFIG.DEFAULT_BLOCK_DURATION);
+  const [startTime, setStartTime] = useState<Date>(quickCreateTime);
+  const [endTime, setEndTime] = useState<Date>(initialEndTime);
+  const [showStartClock, setShowStartClock] = useState(false);
+  const [showEndClock, setShowEndClock] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!categoryId || !title.trim()) return;
-    onSubmit({ title: title.trim(), categoryId, subCategoryId, durationMinutes });
+    onSubmit({ title: title.trim(), categoryId, subCategoryId, startTime, endTime });
   };
 
   const handleCategorySelect = (catId: string, subId?: string) => {
@@ -51,61 +61,84 @@ function QuickCreateForm({
     setSubCategoryId(subId);
   };
 
-  const durationOptions = [15, 30, 45, 60, 90, 120];
+  const handleStartTimeChange = (time: Date) => {
+    setStartTime(time);
+    // If end time is now before or equal to start time, adjust it
+    if (endTime <= time) {
+      const newEnd = new Date(time);
+      newEnd.setHours(newEnd.getHours() + 1);
+      setEndTime(newEnd);
+    }
+  };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      {/* Time Display */}
-      <div className="text-center text-gray-600 text-sm">
-        Starting at <span className="font-medium">{formatTime(quickCreateTime)}</span>
-      </div>
-
+    <form onSubmit={handleSubmit} className="space-y-5">
       {/* Title Input */}
       <div>
-        <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-1">
-          Title
-        </label>
+        <label className="label">What are you working on?</label>
         <input
-          id="title"
           type="text"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="What are you working on?"
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          placeholder="Block title..."
+          className="input"
           autoFocus
         />
       </div>
 
-      {/* Duration Selection */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          Duration
-        </label>
-        <div className="flex flex-wrap gap-2">
-          {durationOptions.map((mins) => (
-            <button
-              key={mins}
-              type="button"
-              onClick={() => setDurationMinutes(mins)}
-              className={`
-                px-3 py-1.5 rounded-lg text-sm transition-colors
-                ${durationMinutes === mins
-                  ? 'bg-blue-500 text-white'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                }
-              `}
-            >
-              {mins < 60 ? `${mins}m` : `${mins / 60}h`}
-            </button>
-          ))}
+      {/* Time Selection */}
+      <div className="grid grid-cols-2 gap-3">
+        {/* Start Time */}
+        <div>
+          <label className="label">Start Time</label>
+          <button
+            type="button"
+            onClick={() => {
+              setShowStartClock(!showStartClock);
+              setShowEndClock(false);
+            }}
+            className={`w-full py-3 px-4 rounded-xl text-left font-medium transition-all ${
+              showStartClock ? 'duration-pill-active' : 'duration-pill'
+            }`}
+          >
+            {formatTime(startTime)}
+          </button>
+        </div>
+
+        {/* End Time */}
+        <div>
+          <label className="label">End Time</label>
+          <button
+            type="button"
+            onClick={() => {
+              setShowEndClock(!showEndClock);
+              setShowStartClock(false);
+            }}
+            className={`w-full py-3 px-4 rounded-xl text-left font-medium transition-all ${
+              showEndClock ? 'duration-pill-active' : 'duration-pill'
+            }`}
+          >
+            {formatTime(endTime)}
+          </button>
         </div>
       </div>
 
+      {/* Clock Pickers */}
+      {showStartClock && (
+        <div className="p-4 rounded-2xl" style={{ backgroundColor: 'white', boxShadow: 'var(--shadow-md)' }}>
+          <ClockPicker value={startTime} onChange={handleStartTimeChange} />
+        </div>
+      )}
+
+      {showEndClock && (
+        <div className="p-4 rounded-2xl" style={{ backgroundColor: 'white', boxShadow: 'var(--shadow-md)' }}>
+          <ClockPicker value={endTime} onChange={setEndTime} />
+        </div>
+      )}
+
       {/* Category Selection */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          Category
-        </label>
+        <label className="label">Category</label>
         <CategoryPicker
           selectedCategoryId={categoryId}
           selectedSubCategoryId={subCategoryId}
@@ -113,13 +146,13 @@ function QuickCreateForm({
         />
       </div>
 
-      {/* Submit Button */}
-      <div className="flex gap-2 pt-2">
-        <Button type="button" variant="secondary" onClick={onCancel} className="flex-1">
+      {/* Submit Buttons */}
+      <div className="flex gap-3 pt-2">
+        <Button type="button" variant="ghost" onClick={onCancel} className="flex-1">
           Cancel
         </Button>
-        <Button type="submit" disabled={!title.trim() || !categoryId} className="flex-1">
-          Create
+        <Button type="submit" variant="primary" disabled={!title.trim() || !categoryId} className="flex-1">
+          Create Block
         </Button>
       </div>
     </form>
@@ -139,18 +172,17 @@ export function QuickCreate() {
     title: string;
     categoryId: string;
     subCategoryId?: string;
-    durationMinutes: number;
+    startTime: Date;
+    endTime: Date;
   }) => {
     if (!quickCreateTime) return;
-
-    const endTime = new Date(quickCreateTime.getTime() + data.durationMinutes * 60000);
 
     addBlock({
       title: data.title,
       categoryId: data.categoryId,
       subCategoryId: data.subCategoryId,
-      startTime: quickCreateTime,
-      endTime,
+      startTime: data.startTime,
+      endTime: data.endTime,
       notes: '',
       todos: [],
       notifications: [],

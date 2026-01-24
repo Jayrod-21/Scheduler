@@ -7,7 +7,7 @@ import React, { useState } from 'react';
 import { useDraggable } from '@dnd-kit/core';
 import type { TimeBlock as TimeBlockType } from '../../types';
 import { useScheduler } from '../../hooks';
-import { timeToPixel, durationToPixels, formatTimeRange } from '../../utils/timeUtils';
+import { formatTimeRange } from '../../utils/timeUtils';
 import { toDate } from '../../utils/dateUtils';
 import { TIME_CONFIG } from '../../types/constants';
 
@@ -17,14 +17,27 @@ interface TimeBlockProps {
 }
 
 export function TimeBlock({ block, onEdit }: TimeBlockProps) {
-  const { getCategoryColor, resizeBlock } = useScheduler();
+  const { getCategoryColor, resizeBlock, hourHeight } = useScheduler();
   const [isResizing, setIsResizing] = useState(false);
 
   const startTime = toDate(block.startTime);
   const endTime = toDate(block.endTime);
 
-  const top = timeToPixel(startTime);
-  const height = Math.max(durationToPixels(startTime, endTime), 30); // Min height
+  // Calculate position using dynamic hourHeight
+  const calculateTop = (date: Date): number => {
+    const hour = date.getHours();
+    const minute = date.getMinutes();
+    const hourOffset = hour - TIME_CONFIG.START_HOUR;
+    return (hourOffset + minute / 60) * hourHeight;
+  };
+
+  const calculateHeight = (start: Date, end: Date): number => {
+    const durationMinutes = (end.getTime() - start.getTime()) / 60000;
+    return (durationMinutes / 60) * hourHeight;
+  };
+
+  const top = calculateTop(startTime);
+  const height = Math.max(calculateHeight(startTime, endTime), 30); // Min height
 
   const color = getCategoryColor(block.categoryId, block.subCategoryId);
 
@@ -58,11 +71,11 @@ export function TimeBlock({ block, onEdit }: TimeBlockProps) {
       const deltaY = currentY - startY;
       const newHeight = Math.max(
         initialHeight + deltaY,
-        (TIME_CONFIG.MIN_BLOCK_DURATION / 60) * TIME_CONFIG.HOUR_HEIGHT
+        (TIME_CONFIG.MIN_BLOCK_DURATION / 60) * hourHeight
       );
 
       // Calculate new end time
-      const durationMinutes = (newHeight / TIME_CONFIG.HOUR_HEIGHT) * 60;
+      const durationMinutes = (newHeight / hourHeight) * 60;
       const newEndTime = new Date(startTime.getTime() + durationMinutes * 60000);
       resizeBlock(block.id, newEndTime);
     };

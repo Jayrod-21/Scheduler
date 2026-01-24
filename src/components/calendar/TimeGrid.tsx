@@ -4,16 +4,26 @@
  */
 
 import { useEffect, useState } from 'react';
+import { useScheduler } from '../../hooks';
 import { TIME_CONFIG } from '../../types/constants';
-import { getGridHours, formatHourLabel, timeToPixel } from '../../utils/timeUtils';
+import { getGridHours, formatHourLabel } from '../../utils/timeUtils';
 
 interface TimeGridProps {
   onTimeClick?: (e: React.MouseEvent, hour: number) => void;
 }
 
 export function TimeGrid({ onTimeClick }: TimeGridProps) {
+  const { hourHeight } = useScheduler();
   const hours = getGridHours();
   const [currentTimePosition, setCurrentTimePosition] = useState<number | null>(null);
+
+  // Calculate current time position with dynamic hourHeight
+  const calculateTimePosition = (date: Date, height: number): number => {
+    const hour = date.getHours();
+    const minute = date.getMinutes();
+    const hourOffset = hour - TIME_CONFIG.START_HOUR;
+    return (hourOffset + minute / 60) * height;
+  };
 
   // Update current time indicator every minute
   useEffect(() => {
@@ -22,7 +32,7 @@ export function TimeGrid({ onTimeClick }: TimeGridProps) {
       const hour = now.getHours();
 
       if (hour >= TIME_CONFIG.START_HOUR && hour <= TIME_CONFIG.END_HOUR) {
-        setCurrentTimePosition(timeToPixel(now));
+        setCurrentTimePosition(calculateTimePosition(now, hourHeight));
       } else {
         setCurrentTimePosition(null);
       }
@@ -32,9 +42,9 @@ export function TimeGrid({ onTimeClick }: TimeGridProps) {
     const interval = setInterval(updateCurrentTime, 60000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [hourHeight]);
 
-  const gridHeight = (TIME_CONFIG.END_HOUR - TIME_CONFIG.START_HOUR + 1) * TIME_CONFIG.HOUR_HEIGHT;
+  const gridHeight = (TIME_CONFIG.END_HOUR - TIME_CONFIG.START_HOUR + 1) * hourHeight;
 
   return (
     <div
@@ -43,7 +53,7 @@ export function TimeGrid({ onTimeClick }: TimeGridProps) {
     >
       {/* Hour Lines */}
       {hours.map((hour) => {
-        const top = (hour - TIME_CONFIG.START_HOUR) * TIME_CONFIG.HOUR_HEIGHT;
+        const top = (hour - TIME_CONFIG.START_HOUR) * hourHeight;
 
         return (
           <div
@@ -61,7 +71,7 @@ export function TimeGrid({ onTimeClick }: TimeGridProps) {
             {/* Hour Line */}
             <div
               className="flex-1 hour-line cursor-pointer"
-              style={{ height: TIME_CONFIG.HOUR_HEIGHT }}
+              style={{ height: hourHeight }}
               onClick={(e) => onTimeClick?.(e, hour)}
             />
           </div>

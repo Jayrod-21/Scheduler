@@ -4,7 +4,8 @@
  */
 
 import React, { createContext, useState, useCallback, useMemo } from 'react';
-import type { Category, SubCategory, TimeBlock, CalendarView } from '../types';
+import type { Category, SubCategory, TimeBlock, CalendarView, TabId } from '../types';
+import { ZOOM_CONFIG } from '../types/constants';
 import { useTimeBlocks, useCategories } from '../hooks';
 
 /* ============================================================
@@ -19,6 +20,16 @@ export interface SchedulerContextValue {
   // View State
   currentView: CalendarView;
   setCurrentView: (view: CalendarView) => void;
+
+  // Tab State
+  activeTab: TabId;
+  setActiveTab: (tab: TabId) => void;
+
+  // Zoom State
+  hourHeight: number;
+  zoomIn: () => void;
+  zoomOut: () => void;
+  resetZoom: () => void;
 
   // Categories
   categories: Category[];
@@ -68,6 +79,24 @@ export function SchedulerProvider({ children }: SchedulerProviderProps) {
   // Date and view state
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [currentView, setCurrentView] = useState<CalendarView>('daily');
+
+  // Tab state
+  const [activeTab, setActiveTab] = useState<TabId>('calendar');
+
+  // Zoom state
+  const [hourHeight, setHourHeight] = useState<number>(ZOOM_CONFIG.DEFAULT_HOUR_HEIGHT);
+
+  const zoomIn = useCallback(() => {
+    setHourHeight((prev) => Math.min(prev + ZOOM_CONFIG.ZOOM_STEP, ZOOM_CONFIG.MAX_HOUR_HEIGHT));
+  }, []);
+
+  const zoomOut = useCallback(() => {
+    setHourHeight((prev) => Math.max(prev - ZOOM_CONFIG.ZOOM_STEP, ZOOM_CONFIG.MIN_HOUR_HEIGHT));
+  }, []);
+
+  const resetZoom = useCallback(() => {
+    setHourHeight(ZOOM_CONFIG.DEFAULT_HOUR_HEIGHT);
+  }, []);
 
   // Use custom hooks for categories and time blocks
   const {
@@ -119,6 +148,16 @@ export function SchedulerProvider({ children }: SchedulerProviderProps) {
       currentView,
       setCurrentView,
 
+      // Tab
+      activeTab,
+      setActiveTab,
+
+      // Zoom
+      hourHeight,
+      zoomIn,
+      zoomOut,
+      resetZoom,
+
       // Categories
       categories,
       addCategory,
@@ -151,6 +190,11 @@ export function SchedulerProvider({ children }: SchedulerProviderProps) {
     [
       selectedDate,
       currentView,
+      activeTab,
+      hourHeight,
+      zoomIn,
+      zoomOut,
+      resetZoom,
       categories,
       addCategory,
       updateCategory,

@@ -258,6 +258,13 @@ export interface TaskBlock {
 export type CalendarView = 'daily' | 'weekly' | 'monthly';
 
 /**
+ * TabId
+ *
+ * The available bottom navigation tabs.
+ */
+export type TabId = 'home' | 'calendar' | 'tasks' | 'settings';
+
+/**
  * AppState
  *
  * The global application state shape.
