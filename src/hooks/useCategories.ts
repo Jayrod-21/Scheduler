@@ -1,16 +1,17 @@
 /**
  * useCategories Hook
- * Manages category state with CRUD operations.
+ * Manages category state with CRUD operations backed by IndexedDB (Dexie).
  */
 
 import { useCallback } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import type { Category, SubCategory } from '../types';
-import { useLocalStorage } from './useLocalStorage';
+import { db } from '../db';
 import { generatePrefixedId } from '../utils/idUtils';
-import { STORAGE_KEYS, DEFAULT_CATEGORIES } from '../types/constants';
 
 export interface UseCategoriesReturn {
   categories: Category[];
+  isLoading: boolean;
   addCategory: (name: string, color: string) => Category;
   updateCategory: (category: Category) => void;
   deleteCategory: (id: string) => void;
@@ -21,13 +22,12 @@ export interface UseCategoriesReturn {
 }
 
 /**
- * Hook for managing categories with localStorage persistence.
+ * Hook for managing categories with IndexedDB persistence.
  */
 export function useCategories(): UseCategoriesReturn {
-  const [categories, setCategories] = useLocalStorage<Category[]>(
-    STORAGE_KEYS.CATEGORIES,
-    DEFAULT_CATEGORIES
-  );
+  const liveCategories = useLiveQuery(() => db.categories.toArray(), []);
+  const categories = liveCategories ?? [];
+  const isLoading = liveCategories === undefined;
 
   const addCategory = useCallback(
     (name: string, color: string): Category => {
@@ -37,27 +37,19 @@ export function useCategories(): UseCategoriesReturn {
         color,
         subCategories: [],
       };
-      setCategories((prev) => [...prev, newCategory]);
+      db.categories.add(newCategory);
       return newCategory;
     },
-    [setCategories]
+    []
   );
 
-  const updateCategory = useCallback(
-    (category: Category) => {
-      setCategories((prev) =>
-        prev.map((c) => (c.id === category.id ? category : c))
-      );
-    },
-    [setCategories]
-  );
+  const updateCategory = useCallback((category: Category) => {
+    db.categories.put(category);
+  }, []);
 
-  const deleteCategory = useCallback(
-    (id: string) => {
-      setCategories((prev) => prev.filter((c) => c.id !== id));
-    },
-    [setCategories]
-  );
+  const deleteCategory = useCallback((id: string) => {
+    db.categories.delete(id);
+  }, []);
 
   const addSubCategory = useCallback(
     (categoryId: string, name: string, color?: string): SubCategory | null => {
@@ -66,41 +58,40 @@ export function useCategories(): UseCategoriesReturn {
         name,
         color,
       };
-      let added = false;
-      setCategories((prev) =>
-        prev.map((c) => {
-          if (c.id === categoryId) {
-            added = true;
-            return {
-              ...c,
-              subCategories: [...c.subCategories, newSubCategory],
-            };
-          }
-          return c;
-        })
-      );
-      return added ? newSubCategory : null;
+
+      // Fire-and-forget async read-modify-write
+      (async () => {
+        const category = await db.categories.get(categoryId);
+        if (category) {
+          await db.categories.put({
+            ...category,
+            subCategories: [...category.subCategories, newSubCategory],
+          });
+        }
+      })();
+
+      // Optimistically return the subcategory
+      // The caller gets an immediate response; useLiveQuery will re-render when DB updates
+      return newSubCategory;
     },
-    [setCategories]
+    []
   );
 
   const deleteSubCategory = useCallback(
     (categoryId: string, subCategoryId: string) => {
-      setCategories((prev) =>
-        prev.map((c) => {
-          if (c.id === categoryId) {
-            return {
-              ...c,
-              subCategories: c.subCategories.filter(
-                (s) => s.id !== subCategoryId
-              ),
-            };
-          }
-          return c;
-        })
-      );
+      (async () => {
+        const category = await db.categories.get(categoryId);
+        if (category) {
+          await db.categories.put({
+            ...category,
+            subCategories: category.subCategories.filter(
+              (s) => s.id !== subCategoryId
+            ),
+          });
+        }
+      })();
     },
-    [setCategories]
+    []
   );
 
   const getCategoryById = useCallback(
@@ -131,6 +122,7 @@ export function useCategories(): UseCategoriesReturn {
 
   return {
     categories,
+    isLoading,
     addCategory,
     updateCategory,
     deleteCategory,

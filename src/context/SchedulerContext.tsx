@@ -13,6 +13,9 @@ import { useTimeBlocks, useCategories } from '../hooks';
    ============================================================ */
 
 export interface SchedulerContextValue {
+  // Loading State
+  isLoading: boolean;
+
   // Date State
   selectedDate: Date;
   setSelectedDate: (date: Date) => void;
@@ -101,6 +104,7 @@ export function SchedulerProvider({ children }: SchedulerProviderProps) {
   // Use custom hooks for categories and time blocks
   const {
     categories,
+    isLoading: isLoadingCategories,
     addCategory,
     updateCategory,
     deleteCategory,
@@ -112,6 +116,7 @@ export function SchedulerProvider({ children }: SchedulerProviderProps) {
 
   const {
     timeBlocks,
+    isLoading: isLoadingBlocks,
     addBlock,
     updateBlock,
     deleteBlock,
@@ -119,6 +124,8 @@ export function SchedulerProvider({ children }: SchedulerProviderProps) {
     resizeBlock,
     getBlocksForDate,
   } = useTimeBlocks();
+
+  const isLoading = isLoadingCategories || isLoadingBlocks;
 
   // Editing state
   const [editingBlock, setEditingBlock] = useState<TimeBlock | null>(null);
@@ -140,6 +147,9 @@ export function SchedulerProvider({ children }: SchedulerProviderProps) {
   // Memoize context value
   const value = useMemo<SchedulerContextValue>(
     () => ({
+      // Loading
+      isLoading,
+
       // Date
       selectedDate,
       setSelectedDate,
@@ -188,6 +198,7 @@ export function SchedulerProvider({ children }: SchedulerProviderProps) {
       closeQuickCreate,
     }),
     [
+      isLoading,
       selectedDate,
       currentView,
       activeTab,

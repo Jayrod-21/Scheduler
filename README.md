@@ -77,6 +77,39 @@ npm run build
 npm run preview
 ```
 
+## Testing
+
+The project includes a comprehensive test suite with **158 tests** powered by [Vitest](https://vitest.dev/).
+
+```bash
+# Run all tests
+npm test
+
+# Run tests in watch mode
+npm run test:watch
+```
+
+### Test Coverage
+
+| Area | Tests | Description |
+|------|-------|-------------|
+| Date Utilities | 41 | Formatting, navigation, parsing, comparisons |
+| Time Utilities | 41 | Formatting, pixel conversions, snapping, grid |
+| ID Utilities | 7 | UUID generation, prefixed IDs, uniqueness |
+| Constants | 39 | Config validation, default categories, colors |
+| Database (IndexedDB) | 16 | Schema, CRUD for categories/blocks/tasks |
+| Seed Data | 4 | Default category seeding, idempotency |
+| Migration | 8 | localStorage to IndexedDB, date revival |
+| Build Verification | 2 | TypeScript compilation, Vite build |
+
+### CI/CD
+
+A GitHub Actions workflow runs automatically on every push and pull request to `main`:
+- Installs dependencies
+- Runs the full test suite
+- TypeScript type checking
+- Production build verification
+
 ## Docker Deployment
 
 ```bash
@@ -98,6 +131,7 @@ When working on this project with Claude Code, install the frontend design plugi
 ## Project Structure
 
 ```
+├── .github/workflows/ci.yml  # GitHub Actions CI pipeline
 src/
 ├── App.tsx                 # Root component with providers
 ├── components/
@@ -109,7 +143,9 @@ src/
 │   ├── pickers/           # CategoryPicker, ClockPicker, ColorPicker
 │   └── settings/          # CategoryManager, CategoryEditor
 ├── context/               # SchedulerContext (global state)
+├── db/                    # Dexie database, seed data, migration
 ├── hooks/                 # useScheduler, useTimeBlocks, useCategories, etc.
+├── test/                  # Test setup & build verification tests
 ├── types/                 # TypeScript interfaces & constants
 └── utils/                 # timeUtils, dateUtils, idUtils
 ```

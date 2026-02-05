@@ -15,7 +15,7 @@ Install the frontend design plugin before working on UI:
 - **Build:** Vite
 - **Styling:** Tailwind CSS v4 with "Warm Editorial" design tokens
 - **State:** React Context + custom hooks
-- **Persistence:** localStorage
+- **Persistence:** IndexedDB via Dexie.js (migrated from localStorage)
 
 ## Current Status: v0.2 COMPLETE
 
@@ -34,7 +34,12 @@ All features implemented:
 
 ## Key Files
 
+- `src/db/schedulerDb.ts` - Dexie database definition (categories, timeBlocks, taskBlocks tables)
+- `src/db/migration.ts` - One-time localStorage → IndexedDB migration
+- `src/db/seed.ts` - Default category seeding on first launch
 - `src/context/SchedulerContext.tsx` - Global state (view, tab, zoom, categories, blocks)
+- `src/hooks/useTimeBlocks.ts` - Time block CRUD via Dexie + useLiveQuery
+- `src/hooks/useCategories.ts` - Category CRUD via Dexie + useLiveQuery
 - `src/components/calendar/DailyView.tsx` - Main calendar with drag-drop
 - `src/components/calendar/WeeklyView.tsx` - 7-day week view
 - `src/components/calendar/MonthlyView.tsx` - Month grid view
@@ -54,10 +59,34 @@ All features implemented:
 ## Commands
 
 ```bash
-npm run dev      # Start dev server (port 5173)
-npm run build    # Production build
-npm run preview  # Preview build
+npm run dev        # Start dev server (port 5173)
+npm run build      # Production build
+npm run preview    # Preview build
+npm test           # Run full test suite (158 tests)
+npm run test:watch # Run tests in watch mode
 ```
+
+## Testing
+
+Tests use **Vitest** with `jsdom` and `fake-indexeddb` for simulating browser APIs.
+
+Test files live alongside source code (`*.test.ts`):
+- `src/utils/dateUtils.test.ts` — Date formatting, navigation, parsing (41 tests)
+- `src/utils/timeUtils.test.ts` — Time formatting, pixel conversions, grid helpers (41 tests)
+- `src/utils/idUtils.test.ts` — UUID generation, prefixed IDs (7 tests)
+- `src/types/constants.test.ts` — Config values, default categories, color palettes (39 tests)
+- `src/db/schedulerDb.test.ts` — IndexedDB schema, CRUD for all tables (16 tests)
+- `src/db/seed.test.ts` — Default category seeding, idempotency (4 tests)
+- `src/db/migration.test.ts` — localStorage→IndexedDB migration, date revival (8 tests)
+- `src/test/build.test.ts` — TypeScript compilation, Vite production build (2 tests)
+
+## CI/CD
+
+GitHub Actions workflow at `.github/workflows/ci.yml` runs on push/PR to `main`:
+1. Install dependencies
+2. Run all tests
+3. TypeScript type check
+4. Vite production build
 
 ## Docker Deployment
 

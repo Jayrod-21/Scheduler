@@ -1,16 +1,17 @@
 /**
  * useTimeBlocks Hook
- * Manages time block state with CRUD operations.
+ * Manages time block state with CRUD operations backed by IndexedDB (Dexie).
  */
 
 import { useCallback } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import type { TimeBlock } from '../types';
-import { useLocalStorage } from './useLocalStorage';
+import { db } from '../db';
 import { generateId } from '../utils/idUtils';
-import { STORAGE_KEYS } from '../types/constants';
 
 export interface UseTimeBlocksReturn {
   timeBlocks: TimeBlock[];
+  isLoading: boolean;
   addBlock: (block: Omit<TimeBlock, 'id'>) => TimeBlock;
   updateBlock: (block: TimeBlock) => void;
   deleteBlock: (id: string) => void;
@@ -20,13 +21,12 @@ export interface UseTimeBlocksReturn {
 }
 
 /**
- * Hook for managing time blocks with localStorage persistence.
+ * Hook for managing time blocks with IndexedDB persistence.
  */
 export function useTimeBlocks(): UseTimeBlocksReturn {
-  const [timeBlocks, setTimeBlocks] = useLocalStorage<TimeBlock[]>(
-    STORAGE_KEYS.TIME_BLOCKS,
-    []
-  );
+  const liveBlocks = useLiveQuery(() => db.timeBlocks.toArray(), []);
+  const timeBlocks = liveBlocks ?? [];
+  const isLoading = liveBlocks === undefined;
 
   const addBlock = useCallback(
     (blockData: Omit<TimeBlock, 'id'>): TimeBlock => {
@@ -34,47 +34,30 @@ export function useTimeBlocks(): UseTimeBlocksReturn {
         ...blockData,
         id: generateId(),
       };
-      setTimeBlocks((prev) => [...prev, newBlock]);
+      db.timeBlocks.add(newBlock);
       return newBlock;
     },
-    [setTimeBlocks]
+    []
   );
 
-  const updateBlock = useCallback(
-    (block: TimeBlock) => {
-      setTimeBlocks((prev) =>
-        prev.map((b) => (b.id === block.id ? block : b))
-      );
-    },
-    [setTimeBlocks]
-  );
+  const updateBlock = useCallback((block: TimeBlock) => {
+    db.timeBlocks.put(block);
+  }, []);
 
-  const deleteBlock = useCallback(
-    (id: string) => {
-      setTimeBlocks((prev) => prev.filter((b) => b.id !== id));
-    },
-    [setTimeBlocks]
-  );
+  const deleteBlock = useCallback((id: string) => {
+    db.timeBlocks.delete(id);
+  }, []);
 
   const moveBlock = useCallback(
     (id: string, startTime: Date, endTime: Date) => {
-      setTimeBlocks((prev) =>
-        prev.map((b) =>
-          b.id === id ? { ...b, startTime, endTime } : b
-        )
-      );
+      db.timeBlocks.update(id, { startTime, endTime });
     },
-    [setTimeBlocks]
+    []
   );
 
-  const resizeBlock = useCallback(
-    (id: string, endTime: Date) => {
-      setTimeBlocks((prev) =>
-        prev.map((b) => (b.id === id ? { ...b, endTime } : b))
-      );
-    },
-    [setTimeBlocks]
-  );
+  const resizeBlock = useCallback((id: string, endTime: Date) => {
+    db.timeBlocks.update(id, { endTime });
+  }, []);
 
   const getBlocksForDate = useCallback(
     (date: Date): TimeBlock[] => {
@@ -93,6 +76,7 @@ export function useTimeBlocks(): UseTimeBlocksReturn {
 
   return {
     timeBlocks,
+    isLoading,
     addBlock,
     updateBlock,
     deleteBlock,

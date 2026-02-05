@@ -171,6 +171,10 @@ export const DEFAULT_CATEGORIES: Category[] = [
    Keys used for persisting data in browser localStorage.
    ============================================================ */
 
+/**
+ * @deprecated Only used for one-time migration from localStorage to IndexedDB.
+ * New data is persisted via Dexie/IndexedDB (see src/db/).
+ */
 export const STORAGE_KEYS = {
   /** Key for storing categories */
   CATEGORIES: 'jared-scheduler-categories',
