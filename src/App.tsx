@@ -3,17 +3,12 @@
  * Root component that sets up providers and main layout.
  */
 
-import { useState, useEffect } from 'react';
 import { SchedulerProvider } from './context/SchedulerContext';
 import { useScheduler } from './hooks';
 import { AppShell } from './components/layout';
 import { DailyView, WeeklyView, MonthlyView } from './components/calendar';
 import { QuickCreate, BlockEditor } from './components/blocks';
 import { HomePage, TasksPage, SettingsPage } from './components/pages';
-import { migrateFromLocalStorage, seedDefaultCategories } from './db';
-
-// Run migration and seeding once at module load
-const dbReady = migrateFromLocalStorage().then(() => seedDefaultCategories());
 
 /**
  * Main content switcher based on active tab and view.
@@ -48,14 +43,6 @@ function MainContent() {
 }
 
 function App() {
-  const [isDbReady, setIsDbReady] = useState(false);
-
-  useEffect(() => {
-    dbReady.then(() => setIsDbReady(true));
-  }, []);
-
-  if (!isDbReady) return null;
-
   return (
     <SchedulerProvider>
       <AppShell>

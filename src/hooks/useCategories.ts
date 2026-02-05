@@ -1,12 +1,11 @@
 /**
  * useCategories Hook
- * Manages category state with CRUD operations backed by IndexedDB (Dexie).
+ * Manages category state with CRUD operations backed by the REST API.
  */
 
-import { useCallback } from 'react';
-import { useLiveQuery } from 'dexie-react-hooks';
+import { useState, useEffect, useCallback } from 'react';
 import type { Category, SubCategory } from '../types';
-import { db } from '../db';
+import { api } from '../api/client';
 import { generatePrefixedId } from '../utils/idUtils';
 
 export interface UseCategoriesReturn {
@@ -22,12 +21,19 @@ export interface UseCategoriesReturn {
 }
 
 /**
- * Hook for managing categories with IndexedDB persistence.
+ * Hook for managing categories with REST API persistence.
  */
 export function useCategories(): UseCategoriesReturn {
-  const liveCategories = useLiveQuery(() => db.categories.toArray(), []);
-  const categories = liveCategories ?? [];
-  const isLoading = liveCategories === undefined;
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Fetch categories on mount
+  useEffect(() => {
+    api.get<Category[]>('/categories')
+      .then((data) => setCategories(data))
+      .catch((err) => console.error('Failed to load categories:', err))
+      .finally(() => setIsLoading(false));
+  }, []);
 
   const addCategory = useCallback(
     (name: string, color: string): Category => {
@@ -37,18 +43,35 @@ export function useCategories(): UseCategoriesReturn {
         color,
         subCategories: [],
       };
-      db.categories.add(newCategory);
+
+      // Optimistic update
+      setCategories((prev) => [...prev, newCategory]);
+
+      // Persist to server
+      api.post('/categories', { id: newCategory.id, name, color }).catch((err) => {
+        console.error('Failed to add category:', err);
+        setCategories((prev) => prev.filter((c) => c.id !== newCategory.id));
+      });
+
       return newCategory;
     },
     []
   );
 
   const updateCategory = useCallback((category: Category) => {
-    db.categories.put(category);
+    setCategories((prev) => prev.map((c) => (c.id === category.id ? category : c)));
+
+    api.put(`/categories/${category.id}`, category).catch((err) => {
+      console.error('Failed to update category:', err);
+    });
   }, []);
 
   const deleteCategory = useCallback((id: string) => {
-    db.categories.delete(id);
+    setCategories((prev) => prev.filter((c) => c.id !== id));
+
+    api.delete(`/categories/${id}`).catch((err) => {
+      console.error('Failed to delete category:', err);
+    });
   }, []);
 
   const addSubCategory = useCallback(
@@ -59,19 +82,25 @@ export function useCategories(): UseCategoriesReturn {
         color,
       };
 
-      // Fire-and-forget async read-modify-write
-      (async () => {
-        const category = await db.categories.get(categoryId);
-        if (category) {
-          await db.categories.put({
-            ...category,
-            subCategories: [...category.subCategories, newSubCategory],
-          });
-        }
-      })();
+      // Optimistic update
+      setCategories((prev) =>
+        prev.map((c) =>
+          c.id === categoryId
+            ? { ...c, subCategories: [...c.subCategories, newSubCategory] }
+            : c
+        )
+      );
 
-      // Optimistically return the subcategory
-      // The caller gets an immediate response; useLiveQuery will re-render when DB updates
+      // Persist via sub-resource endpoint
+      api.post<Category>(`/categories/${categoryId}/subcategories`, { name, color })
+        .then((updated) => {
+          // Reconcile with server response
+          setCategories((prev) => prev.map((c) => (c.id === categoryId ? updated : c)));
+        })
+        .catch((err) => {
+          console.error('Failed to add subcategory:', err);
+        });
+
       return newSubCategory;
     },
     []
@@ -79,17 +108,18 @@ export function useCategories(): UseCategoriesReturn {
 
   const deleteSubCategory = useCallback(
     (categoryId: string, subCategoryId: string) => {
-      (async () => {
-        const category = await db.categories.get(categoryId);
-        if (category) {
-          await db.categories.put({
-            ...category,
-            subCategories: category.subCategories.filter(
-              (s) => s.id !== subCategoryId
-            ),
-          });
-        }
-      })();
+      // Optimistic update
+      setCategories((prev) =>
+        prev.map((c) =>
+          c.id === categoryId
+            ? { ...c, subCategories: c.subCategories.filter((s) => s.id !== subCategoryId) }
+            : c
+        )
+      );
+
+      api.delete(`/categories/${categoryId}/subcategories/${subCategoryId}`).catch((err) => {
+        console.error('Failed to delete subcategory:', err);
+      });
     },
     []
   );
@@ -104,7 +134,7 @@ export function useCategories(): UseCategoriesReturn {
   const getCategoryColor = useCallback(
     (categoryId: string, subCategoryId?: string): string => {
       const category = categories.find((c) => c.id === categoryId);
-      if (!category) return '#E0E0E0'; // Default gray
+      if (!category) return '#E0E0E0';
 
       if (subCategoryId) {
         const subCategory = category.subCategories.find(

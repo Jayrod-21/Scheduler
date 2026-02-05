@@ -1,0 +1,65 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id            String   @id
+  name          String
+  color         String
+  subCategories Json     @default("[]")
+
+  timeBlocks    TimeBlock[]
+  taskBlocks    TaskBlock[]
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("categories")
+}
+
+model TimeBlock {
+  id            String   @id
+  title         String
+  categoryId    String
+  subCategoryId String?
+  startTime     DateTime
+  endTime       DateTime
+  notes         String   @default("")
+  todos         Json     @default("[]")
+  notifications Json     @default("[]")
+  repeat        Json?
+
+  category      Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([categoryId])
+  @@index([startTime])
+  @@map("time_blocks")
+}
+
+model TaskBlock {
+  id            String   @id
+  title         String
+  categoryId    String
+  subCategoryId String?
+  date          DateTime
+  time          DateTime?
+  completed     Boolean  @default(false)
+  notes         String   @default("")
+
+  category      Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([categoryId])
+  @@index([date])
+  @@map("task_blocks")
+}

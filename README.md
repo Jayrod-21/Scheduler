@@ -54,32 +54,42 @@ A personal scheduling and task management app designed around fluid time-blockin
 
 ## Tech Stack
 
-- **Framework:** React 19 + TypeScript
-- **Build Tool:** Vite
+- **Frontend:** React 19 + TypeScript (Vite)
+- **Backend:** Express.js + TypeScript
+- **Database:** PostgreSQL with Prisma ORM
 - **Styling:** Tailwind CSS v4 with custom design tokens
 - **Drag & Drop:** @dnd-kit
 - **Date Handling:** date-fns
+- **Infrastructure:** Docker Compose (postgres + express + nginx)
 - **Design:** "Warm Editorial" theme (Fraunces + DM Sans fonts)
 
 ## Getting Started
 
+### Development (local)
+
 ```bash
-# Install dependencies
+# Frontend
 npm install
+npm run dev           # Starts on port 5173, proxies /api to :4000
 
-# Start development server
-npm run dev
+# Server (in a separate terminal)
+cd server
+npm install
+npx prisma generate
+npx prisma db push    # Create tables in local postgres
+npx prisma db seed    # Seed default categories
+npm run dev           # Starts on port 4000
+```
 
-# Build for production
-npm run build
+### Production (Docker)
 
-# Preview production build
-npm run preview
+```bash
+docker-compose up --build    # Starts postgres, express, nginx on port 3001
 ```
 
 ## Testing
 
-The project includes a comprehensive test suite with **158 tests** powered by [Vitest](https://vitest.dev/).
+The project includes a test suite with **130 frontend tests** powered by [Vitest](https://vitest.dev/).
 
 ```bash
 # Run all tests
@@ -97,24 +107,13 @@ npm run test:watch
 | Time Utilities | 41 | Formatting, pixel conversions, snapping, grid |
 | ID Utilities | 7 | UUID generation, prefixed IDs, uniqueness |
 | Constants | 39 | Config validation, default categories, colors |
-| Database (IndexedDB) | 16 | Schema, CRUD for categories/blocks/tasks |
-| Seed Data | 4 | Default category seeding, idempotency |
-| Migration | 8 | localStorage to IndexedDB, date revival |
 | Build Verification | 2 | TypeScript compilation, Vite build |
 
 ### CI/CD
 
-A GitHub Actions workflow runs automatically on every push and pull request to `main`:
-- Installs dependencies
-- Runs the full test suite
-- TypeScript type checking
-- Production build verification
-
-## Docker Deployment
-
-```bash
-docker-compose up --build    # Runs on port 3001
-```
+GitHub Actions CI runs automatically on every push and pull request to `main`:
+- **Frontend job:** installs deps, runs 130 tests, TypeScript check, Vite build
+- **Server job:** installs deps, generates Prisma client, TypeScript check, server build
 
 ## Claude Code Setup
 
@@ -132,22 +131,34 @@ When working on this project with Claude Code, install the frontend design plugi
 
 ```
 ├── .github/workflows/ci.yml  # GitHub Actions CI pipeline
-src/
-├── App.tsx                 # Root component with providers
+├── docker-compose.yml        # 3-service stack (postgres + express + nginx)
+├── nginx.conf                # Reverse proxy config (SPA + /api)
+├── server/                   # Express.js backend
+│   ├── prisma/
+│   │   ├── schema.prisma     # PostgreSQL schema (categories, time_blocks, task_blocks)
+│   │   ├── seed.ts           # Default category seeding
+│   │   └── migrations/       # Prisma migrations
+│   └── src/
+│       ├── index.ts          # Express app entry point
+│       ├── lib/prisma.ts     # Prisma client singleton
+│       ├── middleware/        # Error handling
+│       └── routes/           # categories, timeBlocks, taskBlocks API routes
+src/                          # React frontend
+├── App.tsx                   # Root component
+├── api/client.ts             # REST API fetch wrapper
 ├── components/
-│   ├── blocks/            # QuickCreate, BlockEditor, NotesEditor, RepeatPicker
-│   ├── calendar/          # DailyView, WeeklyView, MonthlyView, TimeGrid, TimeBlock, DayPreview
-│   ├── common/            # Button, Modal, IconButton
-│   ├── layout/            # AppShell, Header, WeekStrip, BottomNav
-│   ├── pages/             # HomePage, TasksPage, SettingsPage
-│   ├── pickers/           # CategoryPicker, ClockPicker, ColorPicker
-│   └── settings/          # CategoryManager, CategoryEditor
-├── context/               # SchedulerContext (global state)
-├── db/                    # Dexie database, seed data, migration
-├── hooks/                 # useScheduler, useTimeBlocks, useCategories, etc.
-├── test/                  # Test setup & build verification tests
-├── types/                 # TypeScript interfaces & constants
-└── utils/                 # timeUtils, dateUtils, idUtils
+│   ├── blocks/               # QuickCreate, BlockEditor, NotesEditor, RepeatPicker
+│   ├── calendar/             # DailyView, WeeklyView, MonthlyView, TimeGrid, TimeBlock
+│   ├── common/               # Button, Modal, IconButton
+│   ├── layout/               # AppShell, Header, WeekStrip, BottomNav
+│   ├── pages/                # HomePage, TasksPage, SettingsPage
+│   ├── pickers/              # CategoryPicker, ClockPicker, ColorPicker
+│   └── settings/             # CategoryManager, CategoryEditor
+├── context/                  # SchedulerContext (global state)
+├── hooks/                    # useScheduler, useTimeBlocks, useCategories
+├── test/                     # Test setup & build verification tests
+├── types/                    # TypeScript interfaces & constants
+└── utils/                    # timeUtils, dateUtils, idUtils
 ```
 
 ## Roadmap
@@ -156,7 +167,8 @@ src/
 |---------|----------|--------|
 | v0.1 | Daily view, time blocks, categories, drag/drop, persistence | **Complete** |
 | v0.2 | Weekly/Monthly views, clock picker, notes editor, repeat, settings | **Complete** |
-| v0.3 | Cross-day dragging improvements, notifications | Pending |
+| v0.3 | PostgreSQL backend, Express API, Docker Compose deployment | **Complete** |
+| v0.4 | Cross-day dragging improvements, notifications | Pending |
 | v1.0 | Polish, mobile optimization, export/import | Pending |
 
 ## License
