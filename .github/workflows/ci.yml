@@ -20,20 +20,15 @@ jobs:
         with:
           node-version: 20
           cache: npm
-          cache-dependency-path: Schedule/jared-scheduler-v2/package-lock.json
 
       - name: Install dependencies
-        working-directory: Schedule/jared-scheduler-v2
         run: npm ci
 
       - name: Run tests
-        working-directory: Schedule/jared-scheduler-v2
         run: npm test
 
       - name: TypeScript type check
-        working-directory: Schedule/jared-scheduler-v2
         run: npx tsc --noEmit -p tsconfig.app.json
 
       - name: Production build
-        working-directory: Schedule/jared-scheduler-v2
         run: npx vite build
