@@ -11,6 +11,8 @@ import { useTimeBlocks, useCategories } from '../hooks';
    CONTEXT TYPES
    ============================================================ */
 
+export type TabId = 'home' | 'calendar' | 'tasks' | 'settings';
+
 export interface SchedulerContextValue {
   // Date State
   selectedDate: Date;
@@ -19,6 +21,10 @@ export interface SchedulerContextValue {
   // View State
   currentView: CalendarView;
   setCurrentView: (view: CalendarView) => void;
+
+  // Tab State
+  activeTab: TabId;
+  setActiveTab: (tab: TabId) => void;
 
   // Categories
   categories: Category[];
@@ -65,9 +71,10 @@ interface SchedulerProviderProps {
 }
 
 export function SchedulerProvider({ children }: SchedulerProviderProps) {
-  // Date and view state
+  // Date, view, and tab state
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [currentView, setCurrentView] = useState<CalendarView>('daily');
+  const [activeTab, setActiveTab] = useState<TabId>('calendar');
 
   // Use custom hooks for categories and time blocks
   const {
@@ -119,6 +126,10 @@ export function SchedulerProvider({ children }: SchedulerProviderProps) {
       currentView,
       setCurrentView,
 
+      // Tab
+      activeTab,
+      setActiveTab,
+
       // Categories
       categories,
       addCategory,
@@ -151,6 +162,7 @@ export function SchedulerProvider({ children }: SchedulerProviderProps) {
     [
       selectedDate,
       currentView,
+      activeTab,
       categories,
       addCategory,
       updateCategory,

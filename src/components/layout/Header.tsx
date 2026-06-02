@@ -14,7 +14,7 @@ export function Header() {
   const handleToday = () => setSelectedDate(new Date());
 
   return (
-    <header className="bg-white/80 backdrop-blur-sm border-b border-[rgba(44,36,22,0.08)] px-4 py-4">
+    <header className="surface-blur-80 border-b px-4 py-4" style={{ borderColor: 'var(--color-border)' }}>
       {/* Date Navigation Row */}
       <div className="flex items-center justify-between mb-3">
         <button

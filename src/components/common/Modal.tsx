@@ -85,7 +85,7 @@ export function Modal({
         {title && (
           <div
             className="flex items-center justify-between px-5 py-4 border-b"
-            style={{ borderColor: 'rgba(44, 36, 22, 0.08)' }}
+            style={{ borderColor: 'var(--color-border)' }}
           >
             <h2 className="font-display text-xl font-medium" style={{ color: 'var(--color-ink)' }}>
               {title}

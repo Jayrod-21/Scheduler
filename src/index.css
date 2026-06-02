@@ -43,6 +43,13 @@
     --color-danger: #C4736C;
     --color-now: #C4736C;
 
+    /* Semantic Surface Colors */
+    --color-surface: #FFFFFF;
+    --color-surface-raised: #FFFFFF;
+    --color-border: rgba(44, 36, 22, 0.08);
+    --color-border-strong: rgba(44, 36, 22, 0.15);
+    --color-backdrop: rgba(44, 36, 22, 0.4);
+
     /* Shadows */
     --shadow-sm: 0 1px 2px rgba(44, 36, 22, 0.06);
     --shadow-md: 0 4px 12px rgba(44, 36, 22, 0.08);
@@ -63,6 +70,50 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  /* ============================================================
+     DARK THEME OVERRIDES
+     ============================================================ */
+
+  [data-theme="dark"] {
+    /* Core Colors - Dark Palette */
+    --color-cream: #1A1A1A;
+    --color-cream-dark: #242424;
+    --color-ink: #E8E4DE;
+    --color-ink-light: #B0A898;
+    --color-ink-muted: #7A7268;
+
+    /* Accent Colors - Slightly brighter for dark bg */
+    --color-amber: #E0B85C;
+    --color-amber-light: #3D3422;
+    --color-amber-dark: #C8A048;
+
+    /* Category Colors - Deeper for dark mode */
+    --color-category-study: #3A3228;
+    --color-category-work: #283228;
+    --color-category-travel: #322830;
+    --color-category-personal: #282E38;
+    --color-category-health: #38342A;
+
+    /* Semantic Colors */
+    --color-success: #8BB08B;
+    --color-warning: #E0B85C;
+    --color-danger: #D48880;
+    --color-now: #D48880;
+
+    /* Semantic Surface Colors */
+    --color-surface: #222222;
+    --color-surface-raised: #2A2A2A;
+    --color-border: rgba(255, 255, 255, 0.08);
+    --color-border-strong: rgba(255, 255, 255, 0.15);
+    --color-backdrop: rgba(0, 0, 0, 0.6);
+
+    /* Shadows - Darker for dark mode */
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.3);
+    --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.4);
+    --shadow-block: 0 2px 8px rgba(0, 0, 0, 0.3);
+  }
+
   * {
     box-sizing: border-box;
   }
@@ -74,6 +125,7 @@
     overflow-x: hidden;
     background-color: var(--color-cream);
     color: var(--color-ink);
+    transition: background-color 0.3s ease, color 0.3s ease;
   }
 
   #root {
@@ -103,6 +155,12 @@
     background-image:
       radial-gradient(ellipse at 100% 0%, rgba(212, 168, 83, 0.08) 0%, transparent 50%),
       radial-gradient(ellipse at 0% 100%, rgba(123, 158, 123, 0.05) 0%, transparent 50%);
+  }
+
+  [data-theme="dark"] .app-bg {
+    background-image:
+      radial-gradient(ellipse at 100% 0%, rgba(212, 168, 83, 0.04) 0%, transparent 50%),
+      radial-gradient(ellipse at 0% 100%, rgba(123, 158, 123, 0.03) 0%, transparent 50%);
   }
 
   .time-block {
@@ -189,7 +247,7 @@
   }
 
   .view-toggle-item-active {
-    background-color: white;
+    background-color: var(--color-surface);
     color: var(--color-ink);
     box-shadow: var(--shadow-sm);
   }
@@ -224,11 +282,15 @@
   }
 
   .hour-line {
-    border-top: 1px solid rgba(44, 36, 22, 0.08);
+    border-top: 1px solid var(--color-border);
   }
 
   .hour-line:hover {
     background-color: rgba(212, 168, 83, 0.05);
+  }
+
+  [data-theme="dark"] .hour-line:hover {
+    background-color: rgba(212, 168, 83, 0.03);
   }
 
   .now-indicator-dot {
@@ -252,14 +314,15 @@
   }
 
   .modal-backdrop {
-    background: rgba(44, 36, 22, 0.4);
+    background: var(--color-backdrop);
     backdrop-filter: blur(4px);
   }
 
   .modal-content {
-    background: white;
+    background: var(--color-surface);
     border-radius: 1.5rem 1.5rem 0 0;
     box-shadow: var(--shadow-lg);
+    border: 1px solid var(--color-border);
   }
 
   @media (min-width: 640px) {
@@ -320,9 +383,9 @@
   .input {
     width: 100%;
     padding: 0.75rem 1rem;
-    border: 1.5px solid rgba(44, 36, 22, 0.12);
+    border: 1.5px solid var(--color-border-strong);
     border-radius: 0.625rem;
-    background-color: white;
+    background-color: var(--color-surface);
     color: var(--color-ink);
     font-family: var(--font-body);
     transition: all var(--transition-fast);
@@ -383,13 +446,13 @@
     gap: 0.625rem;
     padding: 0.75rem;
     border-radius: 0.625rem;
-    border: 1.5px solid rgba(44, 36, 22, 0.08);
+    border: 1.5px solid var(--color-border);
     transition: all var(--transition-fast);
-    background: white;
+    background: var(--color-surface);
   }
 
   .category-card:hover {
-    border-color: rgba(44, 36, 22, 0.15);
+    border-color: var(--color-border-strong);
     box-shadow: var(--shadow-sm);
   }
 
@@ -423,6 +486,39 @@
     background: var(--color-ink);
     color: white;
   }
+
+  /* Theme Toggle Switch */
+  .theme-toggle-track {
+    position: relative;
+    width: 3.25rem;
+    height: 1.75rem;
+    border-radius: 9999px;
+    background-color: var(--color-cream-dark);
+    border: 1.5px solid var(--color-border-strong);
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+
+  .theme-toggle-track[data-active="true"] {
+    background-color: var(--color-amber);
+    border-color: var(--color-amber-dark);
+  }
+
+  .theme-toggle-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 9999px;
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.3s ease;
+  }
+
+  .theme-toggle-track[data-active="true"] .theme-toggle-thumb {
+    transform: translateX(1.5rem);
+  }
 }
 
 /* ============================================================
@@ -446,6 +542,21 @@
   }
   .safe-area-pb {
     padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .surface-blur-80 {
+    background-color: color-mix(in srgb, var(--color-surface) 80%, transparent);
+    backdrop-filter: blur(8px);
+  }
+
+  .surface-blur-90 {
+    background-color: color-mix(in srgb, var(--color-surface) 90%, transparent);
+    backdrop-filter: blur(8px);
+  }
+
+  .surface-blur-60 {
+    background-color: color-mix(in srgb, var(--color-surface) 60%, transparent);
+    backdrop-filter: blur(8px);
   }
 
   .animate-slide-up {

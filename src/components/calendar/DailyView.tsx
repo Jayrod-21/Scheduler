@@ -89,7 +89,7 @@ export function DailyView() {
 
   return (
     <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
-      <div className="relative bg-white">
+      <div className="relative" style={{ backgroundColor: 'var(--color-surface)' }}>
         {/* Time Grid Background */}
         <TimeGrid onTimeClick={handleTimeClick} />
 

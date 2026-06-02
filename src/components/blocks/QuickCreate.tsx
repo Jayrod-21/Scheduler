@@ -56,13 +56,13 @@ function QuickCreateForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       {/* Time Display */}
-      <div className="text-center text-gray-600 text-sm">
+      <div className="text-center text-sm" style={{ color: 'var(--color-ink-light)' }}>
         Starting at <span className="font-medium">{formatTime(quickCreateTime)}</span>
       </div>
 
       {/* Title Input */}
       <div>
-        <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor="title" className="label">
           Title
         </label>
         <input
@@ -71,14 +71,14 @@ function QuickCreateForm({
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="What are you working on?"
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          className="input"
           autoFocus
         />
       </div>
 
       {/* Duration Selection */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label className="label">
           Duration
         </label>
         <div className="flex flex-wrap gap-2">
@@ -87,13 +87,7 @@ function QuickCreateForm({
               key={mins}
               type="button"
               onClick={() => setDurationMinutes(mins)}
-              className={`
-                px-3 py-1.5 rounded-lg text-sm transition-colors
-                ${durationMinutes === mins
-                  ? 'bg-blue-500 text-white'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                }
-              `}
+              className={`duration-pill ${durationMinutes === mins ? 'duration-pill-active' : ''}`}
             >
               {mins < 60 ? `${mins}m` : `${mins / 60}h`}
             </button>
@@ -103,7 +97,7 @@ function QuickCreateForm({
 
       {/* Category Selection */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label className="label">
           Category
         </label>
         <CategoryPicker

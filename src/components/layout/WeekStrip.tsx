@@ -25,7 +25,7 @@ export function WeekStrip() {
 
   return (
     <div
-      className="bg-white/60 backdrop-blur-sm border-b border-[rgba(44,36,22,0.06)] px-3 py-4"
+      className="surface-blur-60 border-b px-3 py-4" style={{ borderColor: 'var(--color-border)' }}
       {...gestures}
     >
       <div className="flex justify-between stagger-children">

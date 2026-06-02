@@ -62,7 +62,7 @@ function BlockEditorForm({
     <div className="space-y-4">
       {/* Title */}
       <div>
-        <label htmlFor="edit-title" className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor="edit-title" className="label">
           Title
         </label>
         <input
@@ -70,14 +70,14 @@ function BlockEditorForm({
           type="text"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          className="input"
         />
       </div>
 
       {/* Time Range */}
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label htmlFor="start-time" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="start-time" className="label">
             Start Time
           </label>
           <input
@@ -85,11 +85,11 @@ function BlockEditorForm({
             type="time"
             value={startTime}
             onChange={(e) => setStartTime(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="input"
           />
         </div>
         <div>
-          <label htmlFor="end-time" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="end-time" className="label">
             End Time
           </label>
           <input
@@ -97,14 +97,14 @@ function BlockEditorForm({
             type="time"
             value={endTime}
             onChange={(e) => setEndTime(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="input"
           />
         </div>
       </div>
 
       {/* Category */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label className="label">
           Category
         </label>
         <CategoryPicker
@@ -116,7 +116,7 @@ function BlockEditorForm({
 
       {/* Notes */}
       <div>
-        <label htmlFor="notes" className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor="notes" className="label">
           Notes
         </label>
         <textarea
@@ -124,15 +124,15 @@ function BlockEditorForm({
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           rows={3}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none"
+          className="input resize-none"
           placeholder="Add notes..."
         />
       </div>
 
       {/* Delete Confirmation */}
       {showDeleteConfirm ? (
-        <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-          <p className="text-sm text-red-800 mb-2">Delete this block?</p>
+        <div className="rounded-lg p-3" style={{ backgroundColor: 'var(--color-cream-dark)', border: '1px solid var(--color-danger)' }}>
+          <p className="text-sm mb-2" style={{ color: 'var(--color-danger)' }}>Delete this block?</p>
           <div className="flex gap-2">
             <Button
               variant="ghost"
@@ -161,7 +161,7 @@ function BlockEditorForm({
       )}
 
       {/* Action Buttons */}
-      <div className="flex gap-2 pt-2 border-t border-gray-200">
+      <div className="flex gap-2 pt-2 border-t" style={{ borderColor: 'var(--color-border)' }}>
         <Button variant="secondary" onClick={onClose} className="flex-1">
           Cancel
         </Button>

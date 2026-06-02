@@ -3,9 +3,8 @@
  * Fixed bottom navigation with warm editorial styling.
  */
 
-import { useState } from 'react';
-
-type TabId = 'home' | 'calendar' | 'tasks' | 'settings';
+import { useScheduler } from '../../hooks';
+import type { TabId } from '../../context/SchedulerContext';
 
 interface NavItem {
   id: TabId;
@@ -54,10 +53,10 @@ const navItems: NavItem[] = [
 ];
 
 export function BottomNav() {
-  const [activeTab, setActiveTab] = useState<TabId>('calendar');
+  const { activeTab, setActiveTab } = useScheduler();
 
   return (
-    <nav className="bg-white/90 backdrop-blur-sm border-t border-[rgba(44,36,22,0.08)] px-2 py-2 safe-area-pb">
+    <nav className="surface-blur-90 border-t px-2 py-2 safe-area-pb" style={{ borderColor: 'var(--color-border)' }}>
       <div className="flex justify-around items-center">
         {navItems.map((item) => {
           const isActive = activeTab === item.id;

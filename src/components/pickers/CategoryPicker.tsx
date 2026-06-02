@@ -51,7 +51,7 @@ export function CategoryPicker({
       {selectedCategory && selectedCategory.subCategories.length > 0 && (
         <div
           className="pt-3 border-t"
-          style={{ borderColor: 'rgba(44, 36, 22, 0.08)' }}
+          style={{ borderColor: 'var(--color-border)' }}
         >
           <p className="label mb-2">Subcategory (optional)</p>
           <div className="flex flex-wrap gap-2">

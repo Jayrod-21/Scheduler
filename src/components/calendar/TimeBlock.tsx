@@ -98,11 +98,11 @@ export function TimeBlock({ block, onEdit }: TimeBlockProps) {
     >
       {/* Block Content */}
       <div className="p-2 h-full flex flex-col overflow-hidden">
-        <div className="font-medium text-sm text-gray-900 truncate">
+        <div className="font-medium text-sm truncate" style={{ color: 'var(--color-ink)' }}>
           {block.title}
         </div>
         {height > 50 && (
-          <div className="text-xs text-gray-600 mt-0.5">
+          <div className="text-xs mt-0.5" style={{ color: 'var(--color-ink-light)' }}>
             {formatTimeRange(startTime, endTime)}
           </div>
         )}
